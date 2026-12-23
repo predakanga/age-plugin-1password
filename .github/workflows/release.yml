@@ -10,6 +10,10 @@ permissions:
 jobs:
   ci:
     uses: ./.github/workflows/ci.yml
+    with:
+      # GitHub's macOS runners can be unavailable for long periods, which would
+      # block releases. "just release" runs the checks locally before tagging.
+      skip-macos: true
 
   release:
     needs: ci

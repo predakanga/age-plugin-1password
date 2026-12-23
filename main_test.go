@@ -448,6 +448,9 @@ func TestUsage(t *testing.T) {
 			t.Errorf("%q: got %q", args, out)
 		}
 	}
+	if out, _ := cli(t, "--version"); strings.TrimSpace(out) == "" {
+		t.Error("--version printed nothing")
+	}
 	// The installed binary dispatches the same way.
 	if out, err := exec.Command("age-plugin-1password", "--help").Output(); err != nil || string(out) != usage {
 		t.Errorf("binary --help: %v, %q", err, out)

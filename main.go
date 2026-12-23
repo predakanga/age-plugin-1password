@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"strings"
 	"time"
 	"unicode"
@@ -25,6 +26,7 @@ const usage = `Usage:
     age-plugin-1password keygen [--tag TAG] [--vault VAULT] [--title TITLE] [--pq=false]
     age-plugin-1password list [--tag TAG]
     age-plugin-1password identity [--tag TAG]
+    age-plugin-1password --version
 
 Commands:
     keygen      Generate a key, save it to 1Password, and print an identity file.
@@ -66,6 +68,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		err = list(args[1:], stdout, stderr)
 	case cmd == "identity":
 		err = identity(args[1:], stdout)
+	case cmd == "-version" || cmd == "--version":
+		fmt.Fprintln(stdout, version())
 	case cmd == "help" || cmd == "-h" || cmd == "-help" || cmd == "--help":
 		err = flag.ErrHelp
 	default:
@@ -84,6 +88,14 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	return 1
+}
+
+// version returns the module version, which Go derives from the git tag.
+func version() string {
+	if info, ok := debug.ReadBuildInfo(); ok && info.Main.Version != "" {
+		return info.Main.Version
+	}
+	return "(unknown)"
 }
 
 type usageError struct{ error }

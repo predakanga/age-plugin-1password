@@ -6,7 +6,11 @@ Keys are post-quantum (ML-KEM-768 + X25519) by default.
 
 ## Install
 
-    go install .
+Download a binary from the
+[releases page](https://github.com/predakanga/age-plugin-1password/releases), or
+build it with Go:
+
+    go install github.com/predakanga/age-plugin-1password@latest
 
 `age-plugin-1password` and `op` must both be in your `PATH`, and `op` must be
 signed in (or connected to the 1Password app). Post-quantum keys need age 1.3.0
@@ -65,8 +69,21 @@ age files don't say which key they are encrypted to, so decrypting fetches all
 the tagged items. Secret keys are only passed to and from `op` through pipes,
 and are never written to disk or put in command arguments.
 
-## Test
+## Development
 
-    GORACE=atexit_sleep_ms=0 go test -race ./...
+Tasks are run with [just](https://just.systems):
+
+    just check           # lint and test, as CI does
+    just install         # install from this checkout
+    just snapshot        # build release archives locally, needs goreleaser
+    just release v0.1.0  # tag and push, which makes CI publish a release
 
 The tests use a fake `op`, and don't touch your 1Password account.
+
+Release archives have signed build provenance, which you can verify with:
+
+    gh attestation verify FILE --repo predakanga/age-plugin-1password
+
+## License
+
+[BSD-3-Clause](LICENSE)
